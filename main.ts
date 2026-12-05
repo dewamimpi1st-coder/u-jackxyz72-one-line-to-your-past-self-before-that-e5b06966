@@ -47,6 +47,11 @@ function validateEntry(text: string): void {
   if (text.includes("\n") || text.includes("\r")) {
     throw new Error(`Entry must be exactly one line: ${JSON.stringify(text)}`);
   }
+  // Reject ASCII control characters (e.g. tabs, NUL): the line must be
+  // plain printable text, not a carrier for invisible or escape bytes.
+  if (/[\u0000-\u001F\u007F]/.test(text)) {
+    throw new Error(`Entry must not contain control characters: ${JSON.stringify(text)}`);
+  }
   if (text.trim().length === 0) {
     throw new Error("Entry must not be only white space");
   }
